@@ -1,5 +1,7 @@
 
 import express from "express";
+import authenticate from "../middlewares/authMiddleware.js";
+import { getMe } from "../controllers/authController.js";
 
 import {
   register,
@@ -24,6 +26,8 @@ router.post("/register", validate(registerSchema), register);
 router.post("/login", validate(loginSchema), login);
 
 router.post("/refresh", refresh);
+
+router.get("/me", authenticate, getMe);
 
 router.post("/logout", logout);
 

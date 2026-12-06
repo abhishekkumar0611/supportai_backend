@@ -88,6 +88,30 @@ export const refresh = async (req, res, next) => {
   }
 };
 
+//Profile
+import { getCurrentUser } from "../services/authService.js";
+
+export const getMe = async (req, res, next) => {
+  try {
+    const user = await getCurrentUser(req.user.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "User profile fetched successfully",
+      data: {
+        user: {
+          id: user._id,
+          name: user.name,
+          email: user.email,
+          status: user.status,
+          createdAt: user.createdAt,
+        },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 // LOGOUT
 export const logout = async (req, res, next) => {
   try {
