@@ -9,7 +9,8 @@ import cookieParser from "cookie-parser";
 
 import env from "./config/env.js";
 
-import authRoute from './routes/authRoute.js'
+import authRoute from './routes/authRoute.js';
+import OrganizationRoute from './routes/organizationRoute.js';
 
 
 import notFoundMiddleware from "./middlewares/notFound.middleware.js";
@@ -61,6 +62,7 @@ app.get("/api/v1", (req, res) => {
 });
 
 app.use("/api/v1/auth", authRoute);
+app.use("/api/v1/organizations", OrganizationRoute);
 
 // Mount API routes here in upcoming phases
 // app.use("/api/v1/auth", authRoutes);

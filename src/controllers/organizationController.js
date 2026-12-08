@@ -1,0 +1,40 @@
+import { getUserOrganizations } from "../services/organizationService.js";
+import { getOrganizationById } from "../services/organizationService.js";
+
+
+export const getMyOrganizations = async (req, res, next) => {
+  try {
+    const organizations = await getUserOrganizations(req.user.id);
+
+    return res.status(200).json({
+      success: true,
+      message: "Organizations fetched successfully",
+      data: {
+        organizations,
+        total: organizations.length,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+export const getCurrentOrganization = async (req, res, next) => {
+  try {
+    const { organizationId } = req.params;
+
+    const result = await getOrganizationById(
+      req.user.id,
+      organizationId
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Organization fetched successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

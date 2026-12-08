@@ -1,0 +1,77 @@
+import mongoose from 'mongoose';
+
+import Organization from "../models/organizationModel.js";
+import OrganizationMember from "../models/organizationMemberModel.js";
+
+export const getUserOrganizations = async (userId) => {
+  const memberships = await OrganizationMember.find({
+    userId,
+    status: "active",
+  })
+    .populate({
+      path: "organizationId",
+      select: "name slug email logo website industry plan status settings",
+    })
+    .sort({ createdAt: 1 })
+    .lean();
+
+  return memberships
+    .filter((membership) => membership.organizationId)
+    .map((membership) => ({
+      membershipId: membership._id,
+      organization: membership.organizationId,
+      role: membership.role,
+      permissions: membership.permissions,
+      joinedAt: membership.joinedAt,
+    }));
+};
+
+
+export const getOrganizationById = async (userId, organizationId) => {
+  // Validate organization ID
+  if (!mongoose.Types.ObjectId.isValid(organizationId)) {
+    const error = new Error("Invalid organization ID");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Verify active membership
+  const membership = await OrganizationMember.findOne({
+    userId,
+    organizationId,
+    status: "active",
+  }).lean();
+
+  if (!membership) {
+    const error = new Error(
+      "You are not authorized to access this organization"
+    );
+
+    error.statusCode = 403;
+    throw error;
+  }
+
+  // Fetch organization
+  const organization = await Organization.findOne({
+    _id: organizationId,
+    status: "active",
+  })
+    .select("-__v")
+    .lean();
+
+  if (!organization) {
+    const error = new Error("Organization not found or inactive");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  return {
+    organization,
+    membership: {
+      id: membership._id,
+      role: membership.role,
+      permissions: membership.permissions,
+      joinedAt: membership.joinedAt,
+    },
+  };
+};
