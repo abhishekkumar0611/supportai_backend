@@ -1,5 +1,7 @@
 import { getUserOrganizations } from "../services/organizationService.js";
 import { getOrganizationById } from "../services/organizationService.js";
+import { updateOrganization as updateOrganizationService } from "../services/organizationService.js";
+
 
 
 export const getMyOrganizations = async (req, res, next) => {
@@ -33,6 +35,27 @@ export const getCurrentOrganization = async (req, res, next) => {
       success: true,
       message: "Organization fetched successfully",
       data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+
+export const updateOrganizationController = async (req, res, next) => {
+  try {
+    const organization = await updateOrganizationService(
+      req.user.id,
+      req.params.organizationId,
+      req.body
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: "Organization updated successfully",
+      data: {
+        organization,
+      },
     });
   } catch (error) {
     next(error);

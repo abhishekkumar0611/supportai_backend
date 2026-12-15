@@ -75,3 +75,67 @@ export const getOrganizationById = async (userId, organizationId) => {
     },
   };
 };
+
+
+
+export const updateOrganization = async (
+  userId,
+  organizationId,
+  updateData
+) => {
+  // Verify active membership and permission
+  const membership = await OrganizationMember.findOne({
+    userId,
+    organizationId,
+    status: "active",
+  }).lean();
+
+  if (!membership) {
+    const error = new Error("You are not a member of this organization");
+    error.statusCode = 403;
+    throw error;
+  }
+
+  // Only owners and admins can update organization details
+  if (!["owner", "admin"].includes(membership.role)) {
+    const error = new Error(
+      "You do not have permission to update this organization"
+    );
+    error.statusCode = 403;
+    throw error;
+  }
+
+  const organization = await Organization.findOne({
+    _id: organizationId,
+    status: "active",
+  });
+
+  if (!organization) {
+    const error = new Error("Organization not found or inactive");
+    error.statusCode = 404;
+    throw error;
+  }
+
+  // Update only explicitly allowed fields
+  const allowedFields = ["name", "website", "logo", "industry"];
+
+  for (const field of allowedFields) {
+    if (updateData[field] !== undefined) {
+      organization[field] = updateData[field];
+    }
+  }
+
+  // Merge settings rather than replacing the entire settings object
+  if (updateData.settings) {
+    organization.settings = {
+      ...(organization.settings?.toObject?.() ??
+        organization.settings ??
+        {}),
+      ...updateData.settings,
+    };
+  }
+
+  await organization.save();
+
+  return organization;
+};
