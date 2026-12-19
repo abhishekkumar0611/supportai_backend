@@ -18,6 +18,9 @@ import errorMiddleware from "./middlewares/error.middleware.js";
 
 import organizationMemberRoutes from "./routes/organizationMemberRoute.js";
 
+import organizationInvitationRoutes
+  from "./routes/organizationInvitationRoute.js";
+
 
 const app = express();
 
@@ -67,6 +70,11 @@ app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/organizations", OrganizationRoute);
 
 app.use("/api/v1/organizations", organizationMemberRoutes);
+
+app.use(
+  "/api/v1/organizations",
+  organizationInvitationRoutes
+);
 
 // Mount API routes here in upcoming phases
 // app.use("/api/v1/auth", authRoutes);
