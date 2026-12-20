@@ -21,6 +21,8 @@ import organizationMemberRoutes from "./routes/organizationMemberRoute.js";
 import organizationInvitationRoutes
   from "./routes/organizationInvitationRoute.js";
 
+import ticketRoute from "./routes/ticketRoute.js"
+
 
 const app = express();
 
@@ -75,6 +77,8 @@ app.use(
   "/api/v1/organizations",
   organizationInvitationRoutes
 );
+
+app.use("/api/v1/organizations", ticketRoute);
 
 // Mount API routes here in upcoming phases
 // app.use("/api/v1/auth", authRoutes);

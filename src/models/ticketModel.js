@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const ticketSchema = new mongoose.Schema(
@@ -7,11 +6,7 @@ const ticketSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Organization",
       required: true,
-    },
-
-    ticketNumber: {
-      type: Number,
-      required: true,
+      index: true,
     },
 
     customerId: {
@@ -20,23 +15,33 @@ const ticketSchema = new mongoose.Schema(
       required: true,
     },
 
+    ticketNumber: {
+      type: Number,
+      required: true,
+    },
+
     subject: {
       type: String,
-      required: [true, "Ticket subject is required"],
+      required: true,
       trim: true,
       maxlength: 200,
     },
 
     description: {
       type: String,
-      required: [true, "Ticket description is required"],
-      maxlength: 20000,
+      required: true,
     },
 
-    category: {
+    status: {
       type: String,
-      trim: true,
-      default: "general",
+      enum: [
+        "open",
+        "in_progress",
+        "pending",
+        "resolved",
+        "closed",
+      ],
+      default: "open",
     },
 
     priority: {
@@ -45,84 +50,27 @@ const ticketSchema = new mongoose.Schema(
       default: "medium",
     },
 
-    status: {
-      type: String,
-      enum: [
-        "open",
-        "in_progress",
-        "waiting",
-        "resolved",
-        "closed",
-      ],
-      default: "open",
-    },
-
     assignedTo: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       default: null,
     },
 
-    assignedAt: {
-      type: Date,
-      default: null,
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
 
     source: {
       type: String,
-      enum: [
-        "web",
-        "email",
-        "chat",
-        "phone",
-        "social",
-        "manual",
-        "api",
-      ],
+      enum: ["email", "web", "chat", "api"],
       default: "web",
     },
 
     tags: {
       type: [String],
       default: [],
-    },
-
-    aiSummary: {
-      type: String,
-      default: "",
-    },
-
-    aiCategory: {
-      type: String,
-      default: "",
-    },
-
-    aiSentiment: {
-      type: String,
-      enum: [
-        "positive",
-        "neutral",
-        "negative",
-        "mixed",
-        "unknown",
-      ],
-      default: "unknown",
-    },
-
-    aiSuggestedPriority: {
-      type: String,
-      enum: ["low", "medium", "high", "urgent"],
-      default: null,
-    },
-
-    aiProcessedAt: {
-      type: Date,
-      default: null,
-    },
-
-    firstResponseAt: {
-      type: Date,
-      default: null,
     },
 
     resolvedAt: {
@@ -134,59 +82,24 @@ const ticketSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
-
-    dueAt: {
-      type: Date,
-      default: null,
-    },
-
-    createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      default: null,
-    },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
-// Ticket numbers must be unique within each organization.
 ticketSchema.index(
   { organizationId: 1, ticketNumber: 1 },
   { unique: true }
 );
 
-// Common ticket queries.
 ticketSchema.index({
   organizationId: 1,
   status: 1,
   createdAt: -1,
-});
-
-ticketSchema.index({
-  organizationId: 1,
-  priority: 1,
-  status: 1,
 });
 
 ticketSchema.index({
   organizationId: 1,
   assignedTo: 1,
-  status: 1,
 });
 
-ticketSchema.index({
-  organizationId: 1,
-  customerId: 1,
-  createdAt: -1,
-});
-
-ticketSchema.index({
-  organizationId: 1,
-  updatedAt: -1,
-});
-
-const Ticket = mongoose.model("Ticket", ticketSchema);
-
-export default Ticket;
+export default mongoose.model("Ticket", ticketSchema);

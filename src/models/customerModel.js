@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const customerSchema = new mongoose.Schema(
@@ -12,123 +11,44 @@ const customerSchema = new mongoose.Schema(
 
     name: {
       type: String,
-      required: [true, "Customer name is required"],
+      required: true,
       trim: true,
-      maxlength: 100,
     },
 
     email: {
       type: String,
+      required: true,
       lowercase: true,
       trim: true,
-      default: null,
     },
 
     phone: {
       type: String,
       trim: true,
-      default: "",
-    },
-
-    avatar: {
-      type: String,
-      default: "",
     },
 
     company: {
       type: String,
       trim: true,
-      default: "",
     },
 
-    jobTitle: {
+    status: {
       type: String,
-      trim: true,
-      default: "",
-    },
-
-    source: {
-      type: String,
-      enum: [
-        "web",
-        "email",
-        "chat",
-        "phone",
-        "social",
-        "manual",
-        "other",
-      ],
-      default: "manual",
-    },
-
-    totalTickets: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-
-    lastContactAt: {
-      type: Date,
-      default: null,
+      enum: ["active", "inactive"],
+      default: "active",
     },
 
     tags: {
       type: [String],
       default: [],
     },
-
-    notes: {
-      type: String,
-      default: "",
-      maxlength: 5000,
-    },
-
-    metadata: {
-      type: mongoose.Schema.Types.Mixed,
-      default: {},
-    },
-
-    status: {
-      type: String,
-      enum: ["active", "blocked", "deleted"],
-      default: "active",
-    },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
-// Unique customer email per organization, but allow customers
-// without an email address.
 customerSchema.index(
   { organizationId: 1, email: 1 },
-  {
-    unique: true,
-    partialFilterExpression: {
-      email: { $type: "string" },
-    },
-  }
+  { unique: true }
 );
 
-customerSchema.index({
-  organizationId: 1,
-  createdAt: -1,
-});
-
-customerSchema.index({
-  organizationId: 1,
-  status: 1,
-});
-
-customerSchema.index({
-  organizationId: 1,
-  name: 1,
-});
-
-const Customer = mongoose.model(
-  "Customer",
-  customerSchema
-);
-
-export default Customer;
+export default mongoose.model("Customer", customerSchema);
