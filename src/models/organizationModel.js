@@ -57,6 +57,18 @@ const organizationSchema = new mongoose.Schema(
         default: "en",
       },
     },
+
+    website: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    industry: {
+      type: String,
+      trim: true,
+      default: "",
+    },
   },
   {
     timestamps: true,

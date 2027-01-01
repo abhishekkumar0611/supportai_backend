@@ -147,13 +147,13 @@ export const registerUser = async ({
 
       responseData = {
         user: {
-          id: user._id,
+          _id: user._id,
           name: user.name,
           email: user.email,
           status: user.status,
         },
         organization: {
-          id: organization._id,
+          _id: organization._id,
           name: organization.name,
           slug: organization.slug,
           plan: organization.plan,
@@ -214,7 +214,7 @@ export const loginUser = async ({ email, password }) => {
 
   return {
     user: {
-      id: user._id,
+      _id: user._id,
       name: user.name,
       email: user.email,
       status: user.status,

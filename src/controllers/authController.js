@@ -100,7 +100,7 @@ export const getMe = async (req, res, next) => {
       message: "User profile fetched successfully",
       data: {
         user: {
-          id: user._id,
+          _id: user._id,
           name: user.name,
           email: user.email,
           status: user.status,

@@ -30,7 +30,13 @@ const organizationMemberSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+
+    joinedAt: {
+  type: Date,
+  default: Date.now,
+},
   },
+  
   {
     timestamps: true,
   }

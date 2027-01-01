@@ -1,8 +1,30 @@
 import { getUserOrganizations } from "../services/organizationService.js";
 import { getOrganizationById } from "../services/organizationService.js";
-import { updateOrganization as updateOrganizationService } from "../services/organizationService.js";
+import { updateOrganization as updateOrganizationService,   createOrganization as createOrganizationService,
+ } from "../services/organizationService.js";
 
 
+
+export const createOrganizationController = async (
+  req,
+  res,
+  next
+) => {
+  try {
+    const result = await createOrganizationService(
+      req.user.id,
+      req.body
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: "Organization created successfully",
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
 
 export const getMyOrganizations = async (req, res, next) => {
   try {

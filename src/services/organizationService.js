@@ -3,6 +3,70 @@ import mongoose from 'mongoose';
 import Organization from "../models/organizationModel.js";
 import OrganizationMember from "../models/organizationMemberModel.js";
 
+export const createOrganization = async (userId, data) => {
+  const session = await mongoose.startSession();
+
+  try {
+    let result;
+
+    await session.withTransaction(async () => {
+      const slug = generateOrganizationSlug(data.name);
+
+      const [organization] = await Organization.create(
+        [
+          {
+            name: data.name,
+            slug,
+            email: data.email,
+            ownerId: userId,
+            website: data.website,
+            industry: data.industry,
+            plan: "free",
+            status: "active",
+          },
+        ],
+        { session }
+      );
+
+      const [membership] = await OrganizationMember.create(
+        [
+          {
+            organizationId: organization._id,
+            userId,
+            role: "owner",
+            status: "active",
+            permissions: [],
+          },
+        ],
+        { session }
+      );
+
+      result = {
+        membershipId: membership._id,
+        organization: organization.toObject(),
+        role: membership.role,
+        permissions: membership.permissions,
+        joinedAt: membership.joinedAt,
+      };
+    });
+
+    return result;
+  } catch (error) {
+    if (error.code === 11000) {
+      const duplicateError = new Error(
+        "Organization already exists. Please try again."
+      );
+
+      duplicateError.statusCode = 409;
+      throw duplicateError;
+    }
+
+    throw error;
+  } finally {
+    await session.endSession();
+  }
+};
+
 export const getUserOrganizations = async (userId) => {
   const memberships = await OrganizationMember.find({
     userId,
